@@ -36,7 +36,8 @@ export default function Picture() {
       if (text.replace(/[^\p{L}\p{N}]/gu, "").length < 6) throw new Error("No words found");
       show("picture", text, checkMessage(text));
       router.replace("/answer");
-    } catch {
+    } catch (error) {
+      console.warn("The picture was not read:", error);
       setState("failed");
     }
   };
