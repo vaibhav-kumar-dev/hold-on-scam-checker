@@ -19,4 +19,6 @@ for flow in .maestro/message-and-picture.yaml .maestro/android/picture-from-the-
   adb exec-out screencap -p > "out/failed-$name.png"
   adb logcat -d -s ReactNativeJS:V ReadPicture:V AndroidRuntime:E ComponentDiscovery:V | tail -80 | tee "out/log-$name.txt"
 done
+# Maestro keeps the pictures it takes in a folder of its own.
+find "$HOME/.maestro/tests" -name '[0-9]-*.png' -exec cp {} out/ \; || true
 if [ -n "$wrong" ]; then echo "Failed:$wrong"; exit 1; fi
