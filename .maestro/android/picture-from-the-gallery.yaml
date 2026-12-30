@@ -3,7 +3,7 @@ appId: dev.vaibhavkumar.holdon
 name: A screenshot from the gallery gets its answer
 ---
 - addMedia:
-    - "../../assets/sample-picture.png"
+    - "screenshot.png"
 - launchApp:
     clearState: true
 - extendedWaitUntil:

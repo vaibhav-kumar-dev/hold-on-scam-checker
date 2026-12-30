@@ -8,3 +8,4 @@ public/ocr/
 .DS_Store
 out/
 build/
+.maestro/android/screenshot.png
