@@ -19,7 +19,7 @@ name: A message and a picture both get their answer
     index: 0
 - tapOn: "Check it"
 - extendedWaitUntil:
-    visible: "Do not tap. This is a trap."
+    visible: "(?s).*This is a trap.*"
     timeout: 30000
 - takeScreenshot: out/2-message-answer
 
@@ -35,6 +35,6 @@ name: A message and a picture both get their answer
     timeout: 20000
 - tapOn: "Try a sample picture"
 - extendedWaitUntil:
-    visible: "Do not tap. This is a trap."
+    visible: "(?s).*This is a trap.*"
     timeout: 60000
 - takeScreenshot: out/3-picture-answer

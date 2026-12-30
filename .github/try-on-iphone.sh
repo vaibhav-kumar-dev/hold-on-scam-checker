@@ -6,4 +6,4 @@ phone=$(xcrun simctl list devices available -j | jq -r '[.devices | to_entries[]
 xcrun simctl boot "$phone" || true
 xcrun simctl bootstatus "$phone" -b
 xcrun simctl install "$phone" build/Build/Products/Release-iphonesimulator/HoldOn.app
-"$HOME/.maestro/bin/maestro" --device "$phone" test .maestro || { xcrun simctl io "$phone" screenshot out/failed.png; exit 1; }
+"$HOME/.maestro/bin/maestro" --device "$phone" test .maestro/message-and-picture.yaml || { xcrun simctl io "$phone" screenshot out/failed.png; exit 1; }

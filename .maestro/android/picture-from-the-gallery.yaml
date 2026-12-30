@@ -1,0 +1,23 @@
+# A picture that the person chooses, not the sample inside the app.
+appId: dev.vaibhavkumar.holdon
+name: A screenshot from the gallery gets its answer
+---
+- addMedia:
+    - "../../assets/sample-picture.png"
+- launchApp:
+    clearState: true
+- extendedWaitUntil:
+    visible: "What did you get?"
+    timeout: 60000
+- tapOn: "Picture"
+- tapOn: "Choose a picture"
+- extendedWaitUntil:
+    visible: "Photo taken.*"
+    timeout: 30000
+- tapOn:
+    text: "Photo taken.*"
+    index: 0
+- extendedWaitUntil:
+    visible: "(?s).*This is a trap.*"
+    timeout: 60000
+- takeScreenshot: out/4-gallery-answer
