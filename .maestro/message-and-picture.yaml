@@ -1,0 +1,40 @@
+# Runs on an Android emulator and on an iPhone simulator, see .github/workflows/phones.yml
+appId: dev.vaibhavkumar.holdon
+name: A message and a picture both get their answer
+---
+- launchApp:
+    clearState: true
+- extendedWaitUntil:
+    visible: "What did you get?"
+    timeout: 90000
+- takeScreenshot: out/1-home
+
+# A message: the first example, then the answer.
+- tapOn: "Message"
+- extendedWaitUntil:
+    visible: "What does it say?"
+    timeout: 20000
+- tapOn:
+    text: "Example\\..*"
+    index: 0
+- tapOn: "Check it"
+- extendedWaitUntil:
+    visible: "Do not tap. This is a trap."
+    timeout: 30000
+- takeScreenshot: out/2-message-answer
+
+# A picture: read on the phone itself, by ML Kit or Apple Vision.
+- launchApp:
+    clearState: true
+- extendedWaitUntil:
+    visible: "What did you get?"
+    timeout: 60000
+- tapOn: "Picture"
+- extendedWaitUntil:
+    visible: "Try a sample picture"
+    timeout: 20000
+- tapOn: "Try a sample picture"
+- extendedWaitUntil:
+    visible: "Do not tap. This is a trap."
+    timeout: 60000
+- takeScreenshot: out/3-picture-answer

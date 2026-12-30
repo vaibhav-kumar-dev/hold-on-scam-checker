@@ -1,0 +1,97 @@
+name: Phones
+on:
+  push:
+    branches: [main]
+    paths-ignore: ["docs/**", "web/**", "README.md"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: phones-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  rules:
+    name: Rules and types
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - uses: oven-sh/setup-bun@v2
+      - run: bun install --frozen-lockfile
+      - run: bun run typecheck
+      - run: bun run test
+
+  android:
+    name: Android, on an emulator without internet
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    steps:
+      - uses: actions/checkout@v5
+      - uses: oven-sh/setup-bun@v2
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 17
+      - run: bun install --frozen-lockfile
+      - run: bunx expo prebuild --platform android --no-install
+      - name: Build the app
+        working-directory: android
+        run: ./gradlew assembleRelease --no-daemon -PreactNativeArchitectures=arm64-v8a,x86_64
+      - run: mkdir -p out && cp android/app/build/outputs/apk/release/app-release.apk out/hold-on.apk && ls -lh out
+      - name: Let the emulator use the processor directly
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Get Maestro
+        run: curl -fsSL https://get.maestro.mobile.dev | bash
+      - name: Use the app
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          target: google_apis
+          arch: x86_64
+          profile: pixel_7
+          script: bash .github/try-on-android.sh
+      - uses: actions/upload-artifact@v5
+        if: always()
+        with:
+          name: android
+          path: out
+
+  iphone:
+    name: iPhone, on a simulator
+    runs-on: macos-26
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v5
+      - uses: oven-sh/setup-bun@v2
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - run: xcodebuild -version
+      - run: bun install --frozen-lockfile
+      - run: bunx expo prebuild --platform ios --no-install
+      - run: pod install
+        working-directory: ios
+      - name: Build the app
+        run: |
+          set -o pipefail
+          xcodebuild -workspace ios/HoldOn.xcworkspace -scheme HoldOn -configuration Release \
+            -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath build \
+            ARCHS=arm64 ONLY_ACTIVE_ARCH=YES CODE_SIGNING_ALLOWED=NO COMPILER_INDEX_STORE_ENABLE=NO | xcbeautify --quiet
+      - name: Get Maestro
+        run: curl -fsSL https://get.maestro.mobile.dev | bash
+      - name: Use the app
+        run: bash .github/try-on-iphone.sh
+      - uses: actions/upload-artifact@v5
+        if: always()
+        with:
+          name: iphone
+          path: out

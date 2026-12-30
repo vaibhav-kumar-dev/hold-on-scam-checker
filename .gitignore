@@ -6,3 +6,5 @@ public/ocr/
 /android/
 *.log
 .DS_Store
+out/
+build/
