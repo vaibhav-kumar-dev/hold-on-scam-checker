@@ -2,6 +2,8 @@
 # Installs the release build on the running emulator, turns the internet off and uses the app.
 set -euo pipefail
 mkdir -p out
+# A slow test machine must not cover the app with "Launcher isn't responding".
+adb shell settings put global hide_error_dialogs 1
 adb install -r out/hold-on.apk
 # A picture for the gallery. The phone looks for new pictures once.
 adb push assets/sample-picture.png /sdcard/Pictures/screenshot.png

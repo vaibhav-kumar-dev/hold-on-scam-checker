@@ -24,10 +24,10 @@ jobs:
       - run: bun run typecheck
       - run: bun run test
 
-  android:
-    name: Android, on an emulator without internet
+  android-build:
+    name: Android, build the app
     runs-on: ubuntu-latest
-    timeout-minutes: 75
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v5
       - uses: oven-sh/setup-bun@v2
@@ -44,6 +44,22 @@ jobs:
         working-directory: android
         run: ./gradlew assembleRelease --no-daemon -PreactNativeArchitectures=arm64-v8a,x86_64
       - run: mkdir -p out && cp android/app/build/outputs/apk/release/app-release.apk out/hold-on.apk && ls -lh out
+      - uses: actions/upload-artifact@v6
+        with:
+          name: hold-on-apk
+          path: out/hold-on.apk
+
+  android:
+    name: Android, use it on an emulator without internet
+    needs: android-build
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/download-artifact@v6
+        with:
+          name: hold-on-apk
+          path: out
       - name: Let the emulator use the processor directly
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
