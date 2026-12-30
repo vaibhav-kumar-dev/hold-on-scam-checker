@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Hold On, check it before you tap</title>
+<meta name="description" content="An iPhone and Android app that tells you whether a message, a picture or a phone call is a scam. It works on the phone itself. Working demo.">
+<meta name="theme-color" content="#E3EBF0">
+<link rel="icon" href="icon.png">
+<script>
+  // A phone does not need a drawing of a phone around the app.
+  if (matchMedia("(max-width: 899px)").matches) location.replace("app/");
+</script>
+<style>
+@font-face{font-family:Hyper;src:url(fonts/400.woff2) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:Hyper;src:url(fonts/600.woff2) format("woff2");font-weight:600;font-display:swap}
+@font-face{font-family:Hyper;src:url(fonts/700.woff2) format("woff2");font-weight:700;font-display:swap}
+:root{--mist:#E3EBF0;--ink:#0E2233;--trap:#B3141B;--careful:#F6B21B;--fine:#0A6B4A;--text:var(--ink);--h:min(820px,calc(100vh - 72px))}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%}
+body{background:var(--mist);color:var(--text);font:400 21px/1.45 Hyper,Verdana,sans-serif;transition:color .45s;overflow-x:hidden}
+body[data-answer=trap],body[data-answer=fine]{--text:#fff}
+.flood{position:fixed;inset:0;overflow:hidden;z-index:0;pointer-events:none}
+.flood i{position:absolute;left:var(--x);top:var(--y);width:12px;height:12px;margin:-6px;border-radius:50%;background:var(--c,var(--mist));transform:scale(0);transition:transform .6s cubic-bezier(.5,0,.3,1)}
+.flood i.on{transform:scale(var(--big))}
+main{position:relative;z-index:1;min-height:100vh;max-width:1240px;margin:0 auto;padding:36px 48px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:clamp(40px,7vw,120px);align-items:center}
+.name{display:flex;align-items:center;gap:14px;font-weight:700;font-size:26px;margin:0 0 34px}
+.name img{width:46px;height:46px}
+h1{font-weight:700;font-size:clamp(52px,6vw,88px);line-height:1.02;letter-spacing:-.012em;margin:0 0 24px;max-width:8em;text-wrap:balance}
+p{margin:0 0 18px;max-width:31em}
+.tries{display:flex;flex-direction:column;align-items:flex-start;margin:34px 0 30px;max-width:31em}
+.tries b{font-weight:700;margin-bottom:6px}
+.tries button{font:600 21px/1.35 Hyper,Verdana,sans-serif;color:inherit;background:none;border:0;border-bottom:1px solid color-mix(in srgb,currentColor 28%,transparent);padding:15px 0;width:100%;text-align:left;cursor:pointer;display:flex;justify-content:space-between;gap:20px}
+.tries button:last-child{border-bottom:0}
+.tries button span{transition:transform .2s}
+.tries button:hover span{transform:translateX(6px)}
+a{color:inherit;text-underline-offset:.2em}
+a:focus-visible,button:focus-visible{outline:3px solid currentColor;outline-offset:5px;border-radius:4px}
+.small{font-size:18px;margin:0}
+.phone{height:var(--h);aspect-ratio:390/800;border-radius:calc(var(--h)*.068);border:calc(var(--h)*.014) solid var(--ink);background:var(--mist);overflow:hidden;position:relative;transition:border-color .45s}
+body[data-answer] .phone{border-color:var(--text)}
+.phone iframe{position:absolute;left:0;top:0;width:390px;height:800px;border:0;transform-origin:0 0;background:var(--mist)}
+@media(max-height:820px){body{font-size:19px}h1{font-size:clamp(46px,8.6vh,64px)}.name{margin-bottom:20px}.tries{margin:20px 0 18px}.tries button{font-size:19px;padding:11px 0}p{margin-bottom:12px}main{padding-top:20px;padding-bottom:20px}}
+@media(prefers-reduced-motion:reduce){.flood i,.tries button span,body,.phone{transition:none}}
+</style>
+</head>
+<body>
+<div class="flood" aria-hidden="true"></div>
+<main>
+  <div>
+    <p class="name"><img src="pearl.png" alt="" width="46" height="46">Hold On</p>
+    <h1>Check it before you tap.</h1>
+    <p>An iPhone and Android app for the moment a strange message arrives. Paste it, show a screenshot, or answer five questions about a phone call. You get one clear answer, and the words that gave it away.</p>
+    <div class="tries">
+      <b>Send one of these to the phone</b>
+      <button type="button" data-try="NorthPost: your parcel is on hold. Pay a small fee of £1.45 within 12 hours: northpost-parcel-help.top/pay">A parcel that wants a small fee <span aria-hidden="true">›</span></button>
+      <button type="button" data-try="Your account was used from a new device at 09:14. If this was not you, act now: tinyurl.com/acc-check">A bank with a short link <span aria-hidden="true">›</span></button>
+      <button type="button" data-try="Reminder: your check-up is on Tuesday 14 March at 10:20. Need another time? Call us on the number on your appointment card.">A dentist with a reminder <span aria-hidden="true">›</span></button>
+    </div>
+    <p>It works without internet and without an account. Nothing you check leaves the phone.</p>
+    <p class="small">This is a working demo and it can be wrong. <a href="app/">Open only the app</a></p>
+  </div>
+  <div class="phone"><iframe src="app/" title="The Hold On app, running live"></iframe></div>
+</main>
+<script>
+(function () {
+  var phone = document.querySelector(".phone"), frame = phone.querySelector("iframe"), flood = document.querySelector(".flood");
+  var colors = { trap: "var(--trap)", careful: "var(--careful)", fine: "var(--fine)" };
+  function fit() {
+    var inside = phone.clientWidth;
+    frame.style.transform = "scale(" + inside / 390 + ")";
+    frame.style.height = phone.clientHeight / (inside / 390) + "px";
+  }
+  addEventListener("resize", fit); fit();
+
+  // The answer starts in the middle of the phone and takes the whole page with it.
+  var now = null;
+  function paint(answer) {
+    if (answer === now) return;
+    now = answer;
+    var r = phone.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2;
+    var far = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
+    var dot = document.createElement("i");
+    dot.style.setProperty("--x", x + "px"); dot.style.setProperty("--y", y + "px");
+    dot.style.setProperty("--c", answer ? colors[answer] : "var(--mist)");
+    dot.style.setProperty("--big", String(far / 6 + 2));
+    flood.appendChild(dot);
+    dot.getBoundingClientRect(); dot.className = "on";
+    if (answer) document.body.dataset.answer = answer; else delete document.body.dataset.answer;
+    setTimeout(function () { while (flood.firstChild && flood.firstChild !== dot && dot.parentNode) flood.removeChild(flood.firstChild); }, 700);
+  }
+  addEventListener("message", function (e) {
+    if (e.origin !== location.origin || e.source !== frame.contentWindow || !e.data || !("holdOn" in e.data)) return;
+    paint(colors[e.data.holdOn] ? e.data.holdOn : null);
+  });
+  document.querySelector(".tries").addEventListener("click", function (e) {
+    var b = e.target.closest("button[data-try]");
+    if (b) frame.contentWindow.postMessage({ holdOnTry: b.dataset.try }, location.origin);
+  });
+})();
+</script>
+</body>
+</html>

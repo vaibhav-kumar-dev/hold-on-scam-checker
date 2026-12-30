@@ -1,0 +1,34 @@
+{
+  "expo": {
+    "name": "Hold On",
+    "slug": "hold-on",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "scheme": "holdon",
+    "userInterfaceStyle": "light",
+    "platforms": ["ios", "android", "web"],
+    "ios": { "bundleIdentifier": "dev.vaibhavkumar.holdon", "supportsTablet": false },
+    "android": {
+      "package": "dev.vaibhavkumar.holdon",
+      "adaptiveIcon": { "foregroundImage": "./assets/adaptive-icon.png", "backgroundColor": "#E3EBF0" }
+    },
+    "web": { "bundler": "metro", "output": "single", "favicon": "./assets/icon.png", "backgroundColor": "#E3EBF0", "themeColor": "#E3EBF0" },
+    "plugins": [
+      "expo-router",
+      "expo-asset",
+      "expo-font",
+      "expo-localization",
+      "expo-status-bar",
+      ["expo-splash-screen", { "image": "./assets/splash.png", "imageWidth": 200, "backgroundColor": "#E3EBF0" }],
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Hold On reads the words in the picture you choose. The picture stays on your phone.",
+          "cameraPermission": false,
+          "microphonePermission": false
+        }
+      ]
+    ]
+  }
+}
