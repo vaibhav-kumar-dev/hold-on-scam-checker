@@ -59,7 +59,7 @@ jobs:
           arch: x86_64
           profile: pixel_7
           script: bash .github/try-on-android.sh
-      - uses: actions/upload-artifact@v5
+      - uses: actions/upload-artifact@v6
         if: always()
         with:
           name: android
@@ -90,7 +90,7 @@ jobs:
         run: curl -fsSL https://get.maestro.mobile.dev | bash
       - name: Use the app
         run: bash .github/try-on-iphone.sh
-      - uses: actions/upload-artifact@v5
+      - uses: actions/upload-artifact@v6
         if: always()
         with:
           name: iphone
